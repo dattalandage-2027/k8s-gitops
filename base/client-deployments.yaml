@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: food-frontend
-          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:frontend-0683dda0851f13ae63f58fd124c6f6213d84bfbe
+          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:frontend-c3fd45862bd166bb751be4c74d894e51ee92c6e9
           imagePullPolicy: Always
           ports:
             - name: http
