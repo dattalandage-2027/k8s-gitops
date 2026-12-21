@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: food-backend
+  namespace: hipal-main
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: food-backend
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: food-backend
+    spec:
+      containers:
+        - name: food-backend
+          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:backend-latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: food-backend-env
+          env:
+            - name: CORS_ORIGIN
+              value: https://client.tempa.space
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

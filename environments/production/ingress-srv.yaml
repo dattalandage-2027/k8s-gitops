@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: food-app
+  namespace: hipal-main
+  annotations:
+    nginx.org/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.tempa.space
+        - client.tempa.space
+      secretName: wildcard-tempa-space-tls
+  rules:
+    - host: api.tempa.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: food-backend
+                port:
+                  name: http
+    - host: client.tempa.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: food-frontend
+                port:
+                  name: http

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: food-frontend
+  namespace: hipal-main
+spec:
+  type: ClusterIP
+  selector:
+    app: food-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

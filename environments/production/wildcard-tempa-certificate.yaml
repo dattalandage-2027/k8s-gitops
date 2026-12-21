@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-tempa-space
+  namespace: hipal-main
+spec:
+  secretName: wildcard-tempa-space-tls
+  issuerRef:
+    name: letsencrypt-route53-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - tempa.space
+    - "*.tempa.space"
