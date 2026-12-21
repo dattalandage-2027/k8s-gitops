@@ -6,3 +6,5 @@ resources:
   - cert-manager-issuer.yaml
   - wildcard-tempa-certificate.yaml
   - ingress-srv.yaml
+  - secret-store.yaml
+  - external-secret.yaml

@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-server
+  namespace: argocd
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-route53-prod
+    nginx.org/ssl-redirect: "true"
+    nginx.org/ssl-services: "argocd-server"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - argocd.tempa.space
+      secretName: argocd-tempa-space-tls
+  rules:
+    - host: argocd.tempa.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  name: https

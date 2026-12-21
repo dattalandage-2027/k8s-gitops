@@ -1,30 +1,59 @@
-# Manual EKS deployment
+# EKS GitOps deployment
 
 Cluster: `hipal-main` in `ap-south-1`. Namespace: `hipal-main`.
 API: `api.tempa.space`. Frontend: `client.tempa.space`.
 
-`base/` contains the ECR Deployments and ClusterIP Services. `environments/production/` contains the namespace, Let's Encrypt ClusterIssuer, wildcard Certificate, NGINX Ingress, and a manual backend Secret template. Replace the MongoDB URI placeholder in `server-deployment-secret.yaml` locally and never commit the real value. `secret-store.yaml` is for a later External Secrets Operator setup.
+`base/` contains the ECR Deployments and ClusterIP Services.
+`environments/production/` is the Argo CD Kustomize path. It contains the
+namespace, Let's Encrypt ClusterIssuer, wildcard Certificate, NGINX Ingress,
+AWS `SecretStore`, and backend `ExternalSecret`.
 
-Install cert-manager and an NGINX controller with IngressClass `nginx` first. The cert-manager ServiceAccount needs an EKS Pod Identity IAM role that can edit the `tempa.space` public Route 53 zone for DNS-01 validation. The Certificate remains Pending until that role is configured. Both DNS names must point to the NGINX LoadBalancer. Before deploying the backend, create Kubernetes Secret `food-backend-env` with key `MONGODB_URI`. Never commit its value.
+## Backend secret from AWS Secrets Manager
 
-From this repository:
+Create an AWS Secrets Manager secret in `ap-south-1` named
+`hipal-main/food-backend`. Store a JSON key named `MONGODB_URI` with the
+MongoDB connection string as its value. Do not put the value in this repo.
+
+Install External Secrets Operator (ESO) before applying the `SecretStore` or
+`ExternalSecret`. Give the ESO controller ServiceAccount an EKS Pod Identity
+role permitted to read only this AWS secret. The `SecretStore` uses that
+controller identity; the backend Pod does not need AWS credentials.
+
+For an existing cluster, apply and verify the new Secret **before** changing
+the backend Deployment:
 
 ```bash
 kubectl config current-context
-kubectl get nodes
-kubectl apply -f environments/production/namespace.yaml
-kubectl apply -f environments/production/cert-manager-issuer.yaml
-kubectl apply -f environments/production/wildcard-tempa-certificate.yaml
-kubectl -n hipal-main get certificate
-kubectl apply -f environments/production/server-deployment-secret.yaml
-kubectl -n hipal-main apply -f base/server-services.yaml
-kubectl -n hipal-main apply -f base/client-services.yaml
-kubectl -n hipal-main apply -f base/server-deployments.yaml
-kubectl -n hipal-main apply -f base/client-deployments.yaml
-kubectl apply -f environments/production/ingress-srv.yaml
-kubectl -n hipal-main get pods,services,ingress,certificate
+kubectl apply -f environments/production/secret-store.yaml
+kubectl apply -f environments/production/external-secret.yaml
+kubectl -n hipal-main wait --for=condition=Ready externalsecret/food-backend-env-aws --timeout=120s
+kubectl -n hipal-main get secret food-backend-env-aws
+kubectl apply -f base/server-deployments.yaml
+kubectl -n hipal-main rollout status deployment/food-backend
 ```
 
-Build the frontend image with `VITE_API_URL=https://api.tempa.space`; Vite embeds this URL during build. The backend allows `https://client.tempa.space` through `CORS_ORIGIN`. Pushing a new `*-latest` image does not restart Pods. After a push, run `kubectl -n hipal-main rollout restart deployment/food-backend` or `deployment/food-frontend` as appropriate.
+The Deployment reads `MONGODB_URI` from the new Kubernetes Secret
+`food-backend-env-aws`. Once the rollout and application are healthy, commit
+and push these manifest changes. Argo CD's Application tracks
+`environments/production` and has automatic sync enabled.
 
-For Argo CD later, use `environments/production` as the Kustomize application path.
+The previous `server-deployment-secret.yaml` contained a plaintext MongoDB
+URI and was tracked by Git. Removing the file in a new commit does not remove
+it from older commits. Rotate the MongoDB password and handle any published
+Git history according to the repository's access and retention requirements.
+
+## Other infrastructure
+
+cert-manager needs EKS Pod Identity permission to edit DNS records in the
+`tempa.space` Route 53 hosted zone. The existing NGINX Ingress Controller
+serves `api.tempa.space` and `client.tempa.space`; both records point to its
+load balancer. Argo CD has its own Certificate and Ingress in `argocd/`.
+
+Build the frontend with `VITE_API_URL=https://api.tempa.space`; Vite embeds
+this value during build. The backend allows `https://client.tempa.space` via
+`CORS_ORIGIN`. After a later AWS secret rotation, ESO updates the Kubernetes
+Secret but existing Pods keep their environment variables until restarted:
+
+```bash
+kubectl -n hipal-main rollout restart deployment/food-backend
+```
