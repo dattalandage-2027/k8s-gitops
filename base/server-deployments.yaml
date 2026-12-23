@@ -27,7 +27,7 @@ spec:
                 name: food-backend-env-aws
           env:
             - name: CORS_ORIGIN
-              value: https://client.tempa.space
+              value: "*"
           resources:
             requests:
               cpu: 100m
