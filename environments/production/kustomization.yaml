@@ -8,3 +8,6 @@ resources:
   - ingress-srv.yaml
   - secret-store.yaml
   - external-secret.yaml
+  - mongodb-storageclass.yaml
+  - mongodb-service.yaml
+  - mongodb-statefulset.yaml

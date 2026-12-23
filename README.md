@@ -8,6 +8,14 @@ API: `api.tempa.space`. Frontend: `client.tempa.space`.
 namespace, Let's Encrypt ClusterIssuer, wildcard Certificate, NGINX Ingress,
 AWS `SecretStore`, and backend `ExternalSecret`.
 
+MongoDB uses three files: [StatefulSet](environments/production/mongodb-statefulset.yaml)
+for one standalone Pod and its EBS claim;
+[Service](environments/production/mongodb-service.yaml) for internal DNS; and
+[StorageClass](environments/production/mongodb-storageclass.yaml) for EBS CSI.
+MongoDB has no username or password. The production Kustomization includes
+all three. The backend keeps using its current `MONGODB_URI` until you change
+that AWS secret and restart it.
+
 ## Backend secret from AWS Secrets Manager
 
 Create an AWS Secrets Manager secret in `ap-south-1` named
