@@ -25,9 +25,11 @@ spec:
           resources:
             requests:
               cpu: 100m
-              memory: 512Mi
+              memory: 212Mi
             limits:
-              memory: 1Gi
+              cpu: 300m
+              memory: 300Mi
+
   volumeClaimTemplates:
     - metadata:
         name: data
