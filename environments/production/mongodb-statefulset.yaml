@@ -14,6 +14,8 @@ spec:
       labels:
         app: mongodb
     spec:
+      nodeSelector:
+        eks.amazonaws.com/capacityType: ON_DEMAND
       containers:
         - name: mongodb
           image: mongo:8.0
