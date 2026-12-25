@@ -4,7 +4,7 @@ metadata:
   name: food-frontend
   namespace: hipal-main
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: food-frontend
