@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: food-backend
-          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:backend-d033d0a41fd07f7074e3967f832ead335accfd89
+          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:backend-e74a72a2b6764518d1fef5731ad7c1d879b5c9bf
           imagePullPolicy: Always
           ports:
             - name: http
