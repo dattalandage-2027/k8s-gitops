@@ -43,5 +43,5 @@ spec:
             severity: warning
           annotations:
             summary: 'Pod {{ $labels.namespace }}/{{ $labels.pod }} has been {{ $labels.phase }} for 10 minutes.'
-            description: Kubernetes reports this pod as Pending, Failed, or Unknown. This is the observed state; the underlying cause must be checked in pod conditions and events.
-            investigation: 'Run kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}. Check scheduling, missing Secrets, image pulls, and volume events.'
+            description: Kubernetes reports this pod as Pending, Failed, or Unknown. The pod-state metric cannot show the kubelet error that caused it; PHAROS Argus checks the pod events and sends a separate cause-specific notice.
+            investigation: 'Open PHAROS Argus or run kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }} to see the exact kubelet event.'

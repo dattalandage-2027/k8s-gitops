@@ -60,6 +60,12 @@ spec:
                   optional: true
             - name: NODE_EXTRA_CA_CERTS
               value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            - name: SLACK_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-slack
+                  key: webhook-url
+                  optional: true
           resources:
             requests:
               cpu: 80m
