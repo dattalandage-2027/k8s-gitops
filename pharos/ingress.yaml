@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pharos
+  namespace: monitoring
+  annotations:
+    nginx.org/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - pharos.tempa.space
+      secretName: pharos-tempa-space-tls
+  rules:
+    - host: pharos.tempa.space
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pharos
+                port:
+                  name: http

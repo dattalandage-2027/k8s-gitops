@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharos
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pharos
+  template:
+    metadata:
+      labels:
+        app: pharos
+    spec:
+      serviceAccountName: pharos
+      nodeSelector:
+        eks.amazonaws.com/capacityType: SPOT
+      containers:
+        - name: pharos
+          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:pharos-1d6acf5150454f26ccaa7e7566c0cc6c507c770d
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8787
+          env:
+            - name: PHAROS_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-app-auth
+                  key: access-token
+            - name: HOLMES_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: holmes-holmes-api-auth
+                  key: apiKey
+            - name: JENKINS_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-jenkins
+                  key: JENKINS_USERNAME
+                  optional: true
+            - name: JENKINS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-jenkins
+                  key: JENKINS_API_TOKEN
+                  optional: true
+            - name: SONAR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-sonar
+                  key: SONAR_TOKEN
+                  optional: true
+            - name: SONAR_PROJECT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pharos-sonar
+                  key: SONAR_PROJECT_KEY
+                  optional: true
+            - name: NODE_EXTRA_CA_CERTS
+              value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          resources:
+            requests:
+              cpu: 80m
+              memory: 140Mi
+            limits:
+              cpu: 350m
+              memory: 400Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10

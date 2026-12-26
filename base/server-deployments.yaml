@@ -28,6 +28,8 @@ spec:
           env:
             - name: CORS_ORIGIN
               value: "*"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://pharos-otel-collector.monitoring.svc.cluster.local:4318
           resources:
             requests:
               cpu: 100m
