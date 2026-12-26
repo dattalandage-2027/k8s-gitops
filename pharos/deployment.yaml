@@ -18,7 +18,7 @@ spec:
         eks.amazonaws.com/capacityType: SPOT
       containers:
         - name: pharos
-          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:pharos-2645e348b9c178a1ffce8456754b810abc9f19cc
+          image: 751605535878.dkr.ecr.ap-south-1.amazonaws.com/hipal:pharos-854bf4403e03e34576c68a62edff3e92e512a8c8
           imagePullPolicy: Always
           ports:
             - name: http
