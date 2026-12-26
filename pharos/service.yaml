@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: pharos
   namespace: monitoring
+  labels:
+    app: pharos
 spec:
   type: ClusterIP
   selector:

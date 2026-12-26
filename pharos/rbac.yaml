@@ -10,7 +10,7 @@ metadata:
   name: pharos-reader
 rules:
   - apiGroups: [""]
-    resources: ["nodes", "pods", "persistentvolumeclaims"]
+    resources: ["nodes", "pods", "persistentvolumeclaims", "events"]
     verbs: ["get", "list"]
   - apiGroups: ["argoproj.io"]
     resources: ["applications"]

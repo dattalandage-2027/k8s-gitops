@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: pharos-slack
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  route:
+    receiver: pharos-slack
+    groupBy: [alertname, namespace]
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+  receivers:
+    - name: pharos-slack
+      slackConfigs:
+        - apiURL:
+            name: pharos-slack
+            key: webhook-url
+          sendResolved: true
+          title: '{{ .CommonLabels.alertname }}'
+          text: '{{ .CommonAnnotations.summary }}'

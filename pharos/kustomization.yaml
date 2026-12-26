@@ -6,3 +6,10 @@ resources:
   - service.yaml
   - certificate.yaml
   - ingress.yaml
+  - food-backend-monitor.yaml
+  - food-alerts.yaml
+  - jenkins-external-secret.yaml
+  - slack-external-secret.yaml
+  - slack-alerts.yaml
+  - pharos-jenkins-monitor.yaml
+  - pharos-jenkins-alerts.yaml

@@ -1,0 +1,32 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pharos-jenkins-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: pharos-jenkins
+      rules:
+        - alert: JenkinsJobFailed
+          expr: pharos_jenkins_job_last_build_failed == 1
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: 'Jenkins job {{ $labels.jenkins_job }} last completed build failed.'
+        - alert: JenkinsStatusUnavailable
+          expr: pharos_jenkins_scrape_success == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: PHAROS could not read Jenkins build status for 5 minutes.
+        - alert: PharosUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="monitoring",deployment="pharos"} < 1
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: PHAROS has no available replicas for 5 minutes.

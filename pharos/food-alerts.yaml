@@ -1,0 +1,39 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pharos-food-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: food-backend
+      rules:
+        - alert: FoodBackendHighErrorRate
+          expr: sum(rate(food_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(food_http_requests_total[5m])), 0.01) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Food backend 5xx error rate is above 5% for 5 minutes.
+        - alert: FoodBackendHighLatency
+          expr: histogram_quantile(0.95, sum by (le) (rate(food_http_request_duration_seconds_bucket[5m]))) > 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Food backend p95 latency is above 1 second for 5 minutes.
+        - alert: FoodBackendHighCPU
+          expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="hipal-main",pod=~"food-backend-.*",container="food-backend"}[5m])) > 0.16
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Food backend CPU usage is above 160 millicores for 5 minutes.
+        - alert: WorkloadPodUnhealthy
+          expr: kube_pod_status_phase{namespace="hipal-main",phase=~"Pending|Failed|Unknown"} == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: A hipal-main pod has been Pending, Failed, or Unknown for 10 minutes.
