@@ -16,6 +16,8 @@ spec:
             severity: warning
           annotations:
             summary: Food backend 5xx error rate is above 5% for 5 minutes.
+            description: More than 5% of recent food backend requests returned HTTP 5xx. This confirms server-side failures; it does not identify which dependency or code path failed.
+            investigation: Check failing routes and matching request IDs in PHAROS logs and traces, then inspect backend errors and MongoDB connectivity.
         - alert: FoodBackendHighLatency
           expr: histogram_quantile(0.95, sum by (le) (rate(food_http_request_duration_seconds_bucket[5m]))) > 1
           for: 5m
@@ -23,6 +25,8 @@ spec:
             severity: warning
           annotations:
             summary: Food backend p95 latency is above 1 second for 5 minutes.
+            description: At least 5% of food backend requests took longer than 1 second. The slow route or dependency is not established by this metric alone.
+            investigation: Compare route-level p95, slow traces, database calls, and CPU during the same time window.
         - alert: FoodBackendHighCPU
           expr: sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="hipal-main",pod=~"food-backend-.*",container="food-backend"}[5m])) > 0.16
           for: 5m
@@ -30,10 +34,14 @@ spec:
             severity: warning
           annotations:
             summary: Food backend CPU usage is above 160 millicores for 5 minutes.
+            description: 'Pod {{ $labels.pod }} used more than 160 millicores of CPU for 5 minutes. CPU usage alone cannot identify the request or process responsible.'
+            investigation: Compare CPU with request volume and routes, then inspect traces and pod logs for the same time window.
         - alert: WorkloadPodUnhealthy
           expr: kube_pod_status_phase{namespace="hipal-main",phase=~"Pending|Failed|Unknown"} == 1
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: A hipal-main pod has been Pending, Failed, or Unknown for 10 minutes.
+            summary: 'Pod {{ $labels.namespace }}/{{ $labels.pod }} has been {{ $labels.phase }} for 10 minutes.'
+            description: Kubernetes reports this pod as Pending, Failed, or Unknown. This is the observed state; the underlying cause must be checked in pod conditions and events.
+            investigation: 'Run kubectl -n {{ $labels.namespace }} describe pod {{ $labels.pod }}. Check scheduling, missing Secrets, image pulls, and volume events.'

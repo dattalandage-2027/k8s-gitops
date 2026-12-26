@@ -19,5 +19,10 @@ spec:
             name: pharos-slack
             key: webhook-url
           sendResolved: true
-          title: '{{ .CommonLabels.alertname }}'
-          text: '{{ .CommonAnnotations.summary }}'
+          title: '{{ .Status }} · {{ .CommonLabels.alertname }}'
+          text: |-
+            {{ range .Alerts }}
+            *{{ .Annotations.summary }}*
+            {{ if .Annotations.description }}What happened: {{ .Annotations.description }}{{ end }}
+            {{ if .Annotations.investigation }}Check: {{ .Annotations.investigation }}{{ end }}
+            {{ end }}

@@ -16,6 +16,8 @@ spec:
             severity: warning
           annotations:
             summary: 'Jenkins job {{ $labels.jenkins_job }} last completed build failed.'
+            description: Jenkins reported FAILURE for the last completed build of this job. The exact failed stage is in that build's console output.
+            investigation: 'Open {{ $labels.jenkins_job }} in Jenkins and inspect the failed build stage and console log.'
         - alert: JenkinsStatusUnavailable
           expr: pharos_jenkins_scrape_success == 0
           for: 5m
@@ -23,6 +25,8 @@ spec:
             severity: warning
           annotations:
             summary: PHAROS could not read Jenkins build status for 5 minutes.
+            description: PHAROS could not retrieve Jenkins job status. CI failure alerts may be incomplete until this connection recovers.
+            investigation: Check the PHAROS Jenkins Secret, Jenkins API availability, and PHAROS pod logs for the request error.
         - alert: PharosUnavailable
           expr: kube_deployment_status_replicas_available{namespace="monitoring",deployment="pharos"} < 1
           for: 5m
@@ -30,3 +34,5 @@ spec:
             severity: critical
           annotations:
             summary: PHAROS has no available replicas for 5 minutes.
+            description: The PHAROS Deployment has zero available pods. The dashboard and Jenkins status collector may be unavailable.
+            investigation: Run kubectl -n monitoring describe deployment pharos and inspect its pod conditions and events.
